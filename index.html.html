@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>API & JSON — курс для аналитика</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Unbounded:wght@400;700;900&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --border: #1e1e2e;
+    --accent: #00e5ff;
+    --accent2: #7c3aed;
+    --green: #00ff88;
+    --yellow: #ffd600;
+    --text: #e2e8f0;
+    --muted: #64748b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .header {
+    padding: 48px 40px 32px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -60px; left: -60px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(0,229,255,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .label {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(24px, 4vw, 42px);
+    font-weight: 900;
+    line-height: 1.1;
+    color: #fff;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .subtitle {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .nav {
+    display: flex;
+    gap: 4px;
+    padding: 20px 40px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .nav-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 8px 16px;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.05em;
+  }
+
+  .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .nav-btn.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 700; }
+
+  .content {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 48px 40px;
+  }
+
+  .section { display: none; }
+  .section.active { display: block; animation: fadeIn 0.2s ease; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .section-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+
+  .section-title .tag {
+    font-size: 10px;
+    background: var(--accent2);
+    color: #fff;
+    padding: 2px 8px;
+    margin-left: 12px;
+    vertical-align: middle;
+    letter-spacing: 0.1em;
+  }
+
+  .lead {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 36px;
+    line-height: 1.7;
+  }
+
+  .concept {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    padding: 24px 28px;
+    margin-bottom: 20px;
+    position: relative;
+  }
+
+  .concept.green { border-left-color: var(--green); }
+  .concept.yellow { border-left-color: var(--yellow); }
+  .concept.purple { border-left-color: var(--accent2); }
+
+  .concept-label {
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .concept.green .concept-label { color: var(--green); }
+  .concept.yellow .concept-label { color: var(--yellow); }
+  .concept.purple .concept-label { color: #a78bfa; }
+
+  .concept h3 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 12px;
+  }
+
+  .concept p {
+    font-size: 13px;
+    line-height: 1.8;
+    color: #94a3b8;
+  }
+
+  .concept p strong { color: var(--text); }
+
+  .analogy {
+    margin-top: 14px;
+    padding: 12px 16px;
+    background: rgba(0,229,255,0.04);
+    border: 1px solid rgba(0,229,255,0.1);
+    font-size: 12px;
+    color: var(--accent);
+    line-height: 1.6;
+  }
+
+  .concept.green .analogy { color: var(--green); background: rgba(0,255,136,0.04); border-color: rgba(0,255,136,0.1); }
+  .concept.yellow .analogy { color: var(--yellow); background: rgba(255,214,0,0.04); border-color: rgba(255,214,0,0.1); }
+
+  .code-block {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    padding: 20px 24px;
+    margin: 16px 0;
+    font-size: 12px;
+    line-height: 1.8;
+    overflow-x: auto;
+    position: relative;
+  }
+
+  .code-block .comment { color: #3d4f6b; }
+  .code-block .key { color: #79c0ff; }
+  .code-block .string { color: #a5d6ff; }
+  .code-block .number { color: var(--green); }
+  .code-block .method { color: #ff7b72; }
+  .code-block .url { color: var(--yellow); }
+
+  .copy-btn {
+    position: absolute;
+    top: 12px; right: 12px;
+    background: var(--border);
+    border: none;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 4px 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.05em;
+  }
+  .copy-btn:hover { background: var(--accent); color: #000; }
+
+  .diagram {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin: 28px 0;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .d-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 14px 20px;
+    font-size: 12px;
+    text-align: center;
+    min-width: 120px;
+  }
+
+  .d-box .d-label { font-size: 9px; color: var(--muted); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 4px; }
+  .d-box .d-name { color: #fff; font-weight: 700; }
+  .d-box.highlight { border-color: var(--accent); }
+  .d-box.highlight .d-name { color: var(--accent); }
+
+  .d-arrow {
+    color: var(--muted);
+    font-size: 18px;
+    padding: 0 4px;
+  }
+
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    margin: 20px 0;
+  }
+
+  .table th {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 10px 16px;
+    text-align: left;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .table td {
+    border: 1px solid var(--border);
+    padding: 12px 16px;
+    color: #94a3b8;
+    line-height: 1.5;
+  }
+
+  .table td strong { color: var(--text); }
+  .table td .tag-green { color: var(--green); }
+  .table td .tag-yellow { color: var(--yellow); }
+
+  .progress-bar {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 40px;
+  }
+
+  .progress-step {
+    flex: 1;
+    height: 3px;
+    background: var(--border);
+    transition: background 0.3s;
+  }
+
+  .progress-step.done { background: var(--accent); }
+
+  .next-btn {
+    background: var(--accent);
+    border: none;
+    color: #000;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 14px 32px;
+    cursor: pointer;
+    margin-top: 32px;
+    letter-spacing: 0.05em;
+    transition: opacity 0.15s;
+  }
+  .next-btn:hover { opacity: 0.85; }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 24px 0;
+  }
+
+  .summary-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 20px;
+  }
+
+  .summary-card .sc-label { font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .summary-card .sc-title { font-family: 'Unbounded', sans-serif; font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+  .summary-card .sc-desc { font-size: 11px; color: #64748b; line-height: 1.6; }
+
+  @media (max-width: 600px) {
+    .content { padding: 32px 20px; }
+    .nav { padding: 16px 20px; }
+    .header { padding: 32px 20px 24px; }
+    .summary-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="label">On-chain Analytics · Базовый курс</div>
+  <h1>API, JSON<br><span>и всё что вокруг</span></h1>
+  <div class="subtitle">Простыми словами. Для аналитика.</div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="goTo(0)">01 · Что такое API</button>
+  <button class="nav-btn" onclick="goTo(1)">02 · JSON</button>
+  <button class="nav-btn" onclick="goTo(2)">03 · REST vs RPC</button>
+  <button class="nav-btn" onclick="goTo(3)">04 · GraphQL</button>
+  <button class="nav-btn" onclick="goTo(4)">05 · В контексте Arc</button>
+</div>
+
+<div class="content">
+
+  <!-- SECTION 0: API -->
+  <div class="section active" id="s0">
+    <div class="progress-bar">
+      <div class="progress-step done"></div>
+      <div class="progress-step"></div>
+      <div class="progress-step"></div>
+      <div class="progress-step"></div>
+      <div class="progress-step"></div>
+    </div>
+
+    <div class="section-title">Что такое API <span class="tag">ОСНОВА</span></div>
+    <div class="lead">API — это не технология. Это договорённость. Способ, которым одна программа говорит с другой.</div>
+
+    <div class="concept">
+      <div class="concept-label">Простая аналогия</div>
+      <h3>Официант в ресторане</h3>
+      <p>Ты — аналитик. Кухня — сервер с данными блокчейна. <strong>API — это официант.</strong><br><br>
+      Ты не идёшь на кухню сам. Ты говоришь официанту что хочешь. Он идёт, приносит.<br>
+      Ты не знаешь как работает кухня. Тебе не надо знать.</p>
+      <div class="analogy">→ Запрос к API = заказ блюда. Ответ API = тарелка с едой.</div>
+    </div>
+
+    <div class="concept green">
+      <div class="concept-label">Конкретно</div>
+      <h3>Как это выглядит в Dune</h3>
+      <p>Когда ты пишешь в Dune SQL:</p>
+      <div class="code-block">
+        <span class="method">HTTP_GET</span>(<span class="url">'https://testnet.arcscan.app/api/v2/stats'</span>)
+      </div>
+      <p>Ты отправляешь запрос на сервер Arc. Сервер отвечает данными.<br>
+      <strong>Это и есть API.</strong> Никакой магии.</p>
+      <div class="analogy">→ URL — это адрес. HTTP_GET — способ сказать "дай мне данные по этому адресу".</div>
+    </div>
+
+    <div class="diagram">
+      <div class="d-box">
+        <div class="d-label">Ты</div>
+        <div class="d-name">Dune Query</div>
+      </div>
+      <div class="d-arrow">──▶</div>
+      <div class="d-box highlight">
+        <div class="d-label">Запрос</div>
+        <div class="d-name">API Call</div>
+      </div>
+      <div class="d-arrow">──▶</div>
+      <div class="d-box">
+        <div class="d-label">Сервер</div>
+        <div class="d-name">Arc Node</div>
+      </div>
+      <div class="d-arrow">◀──</div>
+      <div class="d-box">
+        <div class="d-label">Ответ</div>
+        <div class="d-name">JSON Data</div>
+      </div>
+    </div>
+
+    <button class="next-btn" onclick="goTo(1)">СЛЕДУЮЩИЙ РАЗДЕЛ →</button>
+  </div>
+
+  <!-- SECTION 1: JSON -->
+  <div class="section" id="s1">
+    <div class="progress-bar">
+      <div class="progress-step done"></div>
+      <div class="progress-step done"></div>
+      <div class="progress-step"></div>
+      <div class="progress-step"></div>
+      <div class="progress-step"></div>
+    </div>
+
+    <div class="section-title">JSON <span class="tag">ФОРМАТ ДАННЫХ</span></div>
+    <div class="lead">JSON — это просто способ упаковать данные в текст. Сервер отвечает тебе именно в этом формате.</div>
+
+    <div class="concept">
+      <div class="concept-label">Что это такое</div>
+      <h3>JSON — это словарь</h3>
+      <p>У каждого поля есть <strong>ключ</strong> (название) и <strong>значение</strong>. Всё.<br>
+      Ты уже видел JSON в нашей работе — вот реальный ответ Arc API:</p>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+{<br>
+&nbsp;&nbsp;<span class="key">"total_transactions"</span>: <span class="number">229325651</span>,<br>
+&nbsp;&nbsp;<span class="key">"total_blocks"</span>: <span class="number">29567626</span>,<span class="comment"> // это ты уже видел</span><br>
+&nbsp;&nbsp;<span class="key">"average_block_time"</span>: <span class="number">500</span>,<br>
+&nbsp;&nbsp;<span class="key">"coin_price"</span>: <span class="string">"1.00"</span>,<br>
+&nbsp;&nbsp;<span class="key">"network_utilization_percentage"</span>: <span class="string">"12.5"</span><br>
+}
+      </div>
+      <p>Ключи — в кавычках слева. Значения — справа.</p>
+    </div>
+
+    <div class="concept yellow">
+      <div class="concept-label">Как извлечь конкретное поле</div>
+      <h3>JSON_EXTRACT_SCALAR</h3>
+      <p>В Dune ты не работаешь с JSON напрямую. Ты <strong>достаёшь нужное поле</strong> через функцию:</p>
+      <div class="code-block">
+        <span class="comment">-- Хочешь достать total_blocks из JSON-ответа:</span><br>
+<span class="method">JSON_EXTRACT_SCALAR</span>(json_response, <span class="string">'$.total_blocks'</span>)<br><br>
+<span class="comment">-- Знак $ = корень JSON. .total_blocks = имя поля.</span><br>
+<span class="comment">-- TRY() = защита: если поля нет → NULL, не ошибка.</span><br>
+<span class="method">TRY</span>(<span class="method">JSON_EXTRACT_SCALAR</span>(json_response, <span class="string">'$.total_blocks'</span>))
+      </div>
+      <div class="analogy">→ $.total_blocks читай как: "возьми весь JSON ($) и дай мне поле total_blocks".</div>
+    </div>
+
+    <div class="concept green">
+      <div class="concept-label">Вложенный JSON</div>
+      <h3>Когда данные внутри данных</h3>
+      <p>JSON может быть вложенным — объекты внутри объектов:</p>
+      <div class="code-block">
+{<br>
+&nbsp;&nbsp;<span class="key">"block"</span>: {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"number"</span>: <span class="number">29567626</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"gas_used"</span>: <span class="number">84000</span><br>
+&nbsp;&nbsp;}<br>
+}
+      </div>
+      <p>Путь к вложенному полю: <strong>$.block.gas_used</strong></p>
+      <div class="analogy">→ Точка разделяет уровни вложенности. $ → block → gas_used.</div>
+    </div>
+
+    <button class="next-btn" onclick="goTo(2)">СЛЕДУЮЩИЙ РАЗДЕЛ →</button>
+  </div>
+
+  <!-- SECTION 2: REST vs RPC -->
+  <div class="section" id="s2">
+    <div class="progress-bar">
+      <div class="progress-step done"></div>
+      <div class="progress-step done"></div>
+      <div class="progress-step done"></div>
+      <div class="progress-step"></div>
+      <div class="progress-step"></div>
+    </div>
+
+    <div class="section-title">REST vs RPC <span class="tag">ДВА ТИПА API</span></div>
+    <div class="lead">Оба дают данные. Разница — в том, как ты их просишь.</div>
+
+    <div class="concept">
+      <div class="concept-label">REST API</div>
+      <h3>Ты просишь ресурс по адресу</h3>
+      <p>REST работает через URL. Разные адреса = разные данные:</p>
+      <div class="code-block">
+<span class="url">GET /api/v2/stats</span>         <span class="comment">→ общая статистика сети</span><br>
+<span class="url">GET /api/v2/blocks</span>        <span class="comment">→ последние блоки</span><br>
+<span class="url">GET /api/v2/transactions</span>  <span class="comment">→ последние транзакции</span><br>
+<span class="url">GET /api/v2/addresses/0x123</span> <span class="comment">→ данные конкретного адреса</span>
+      </div>
+      <p><strong>Плюс:</strong> просто, понятно, без настройки.<br>
+      <strong>Минус:</strong> ограниченная глубина истории, нет raw доступа к событиям контрактов.</p>
+      <div class="analogy">→ REST = меню в ресторане. Ты выбираешь из готовых блюд.</div>
+    </div>
+
+    <div class="concept yellow">
+      <div class="concept-label">ETH JSON-RPC</div>
+      <h3>Ты вызываешь метод напрямую</h3>
+      <p>RPC — это не URL, это JSON-запрос с именем метода:</p>
+      <div class="code-block">
+{<br>
+&nbsp;&nbsp;<span class="key">"method"</span>: <span class="string">"eth_getBlockByNumber"</span>,<br>
+&nbsp;&nbsp;<span class="key">"params"</span>: [<span class="string">"latest"</span>, <span class="key">false</span>]<br>
+}
+      </div>
+      <p><strong>Плюс:</strong> полный доступ к блокчейну — любой блок, любая транзакция, любое событие контракта.<br>
+      <strong>Минус:</strong> нужен pipeline, нельзя напрямую из Dune.</p>
+      <div class="analogy">→ RPC = разговор с самим поваром. Можешь попросить что угодно.</div>
+    </div>
+
+    <table class="table">
+      <tr>
+        <th>Критерий</th>
+        <th>REST API</th>
+        <th>ETH RPC</th>
+      </tr>
+      <tr>
+        <td>Как работает</td>
+        <td>GET по URL</td>
+        <td>POST с JSON-методом</td>
+      </tr>
+      <tr>
+        <td>Доступ из Dune</td>
+        <td><span class="tag-green">✓ HTTP_GET напрямую</span></td>
+        <td><span class="tag-yellow">⚠ нужен ETL</span></td>
+      </tr>
+      <tr>
+        <td>Глубина истории</td>
+        <td>Ограничена (последние N)</td>
+        <td>Полная (с genesis)</td>
+      </tr>
+      <tr>
+        <td>Сложность</td>
+        <td>Низкая</td>
+        <td>Высокая</td>
+      </tr>
+      <tr>
+        <td>Для Arc Phase 1</td>
+        <td><span class="tag-green">✓ Используем сейчас</span></td>
+        <td>Phase 2+</td>
+      </tr>
+    </table>
+
+    <button class="next-btn" onclick="goTo(3)">СЛЕДУЮЩИЙ РАЗДЕЛ →</button>
+  </div>
+
+  <!-- SECTION 3: GraphQL -->
+  <div class="section" id="s3">
+    <div class="progress-bar">
+      <div class="progress-step done"></div>
+      <div class="progress-step done"></div>
+      <div class="progress-step done"></div>
+      <div class="progress-step done"></div>
+      <div class="progress-step"></div>
+    </div>
+
+    <div class="section-title">GraphQL <span class="tag">ГИБКИЙ ЗАПРОС</span></div>
+    <div class="lead">GraphQL — это API где ты сам описываешь структуру ответа. Получаешь ровно то что попросил — не больше, не меньше.</div>
+
+    <div class="concept purple">
+      <div class="concept-label">Проблема REST</div>
+      <h3>Почему появился GraphQL</h3>
+      <p>В REST — фиксированный формат ответа. Просишь <code>/blocks</code> — получаешь 30 полей, из которых нужны только 3.<br><br>
+      В GraphQL ты пишешь запрос и указываешь <strong>только нужные поля:</strong></p>
+      <div class="code-block">
+<span class="comment"># REST вернёт 30 полей. GraphQL — только эти 3:</span><br>
+query {<br>
+&nbsp;&nbsp;<span class="method">blocks</span>(first: <span class="number">10</span>) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">number</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">timestamp</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">transactionsCount</span><br>
+&nbsp;&nbsp;}<br>
+}
+      </div>
+      <div class="analogy">→ GraphQL = ты сам собираешь свою тарелку. Берёшь только то, что нужно.</div>
+    </div>
+
+    <div class="concept">
+      <div class="concept-label">Для Arc аналитики</div>
+      <h3>Когда GraphQL полезен</h3>
+      <p>GraphQL нужен когда хочешь данные по <strong>конкретному контракту или событию</strong>.<br>
+      Например: все транзакции по конкретному адресу за период, все Transfer события USDC.<br><br>
+      <strong>Для Phase 1 он нам не нужен.</strong> REST достаточно.<br>
+      Вернёмся к GraphQL в Phase 2, когда начнём event-аналитику.</p>
+    </div>
+
+    <button class="next-btn" onclick="goTo(4)">СЛЕДУЮЩИЙ РАЗДЕЛ →</button>
+  </div>
+
+  <!-- SECTION 4: Arc Context -->
+  <div class="section" id="s4">
+    <div class="progress-bar">
+      <div class="progress-step done"></div>
+      <div class="progress-step done"></div>
+      <div class="progress-step done"></div>
+      <div class="progress-step done"></div>
+      <div class="progress-step done"></div>
+    </div>
+
+    <div class="section-title">В контексте Arc <span class="tag">ИТОГ</span></div>
+    <div class="lead">Теперь применяем всё это к тому, что мы строим.</div>
+
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="sc-label">Сейчас (Phase 1)</div>
+        <div class="sc-title">REST API</div>
+        <div class="sc-desc">HTTP_GET в Dune SQL. Данные из /api/v2/stats, /api/v2/blocks. Snapshot-метрики: tx count, block time, active addresses.</div>
+      </div>
+      <div class="summary-card">
+        <div class="sc-label">Phase 2</div>
+        <div class="sc-title">ETH RPC</div>
+        <div class="sc-desc">Off-chain pipeline. Выкачка блоков и событий. Исторические тренды, TPS, gas usage, validator rotation.</div>
+      </div>
+      <div class="summary-card">
+        <div class="sc-label">Phase 2+</div>
+        <div class="sc-title">GraphQL</div>
+        <div class="sc-desc">Фильтрация по контрактам. USDC Transfer события. Settlement flow analysis.</div>
+      </div>
+      <div class="summary-card">
+        <div class="sc-label">Всегда</div>
+        <div class="sc-title">JSON + TRY()</div>
+        <div class="sc-desc">Любой API отвечает JSON. Парсим через JSON_EXTRACT_SCALAR. TRY() защищает от ошибок если поле отсутствует.</div>
+      </div>
+    </div>
+
+    <div class="concept green">
+      <div class="concept-label">Главное что нужно помнить</div>
+      <h3>Три вещи</h3>
+      <p>
+      <strong>1. API</strong> — способ попросить данные у сервера.<br><br>
+      <strong>2. JSON</strong> — формат в котором сервер отвечает. Ключ → значение.<br><br>
+      <strong>3. REST / RPC / GraphQL</strong> — разные способы строить API. Для Phase 1 нам нужен только REST.
+      </p>
+      <div class="analogy">→ Больше ничего не нужно знать, чтобы построить Arc Phase 1 dashboard.</div>
+    </div>
+
+    <button class="next-btn" onclick="goTo(0)">↑ НАЧАТЬ СНАЧАЛА</button>
+  </div>
+
+</div>
+
+<script>
+  const sections = document.querySelectorAll('.section');
+  const navBtns = document.querySelectorAll('.nav-btn');
+  let current = 0;
+
+  function goTo(i) {
+    sections[current].classList.remove('active');
+    navBtns[current].classList.remove('active');
+    current = i;
+    sections[current].classList.add('active');
+    navBtns[current].classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function copyCode(btn) {
+    const block = btn.parentElement;
+    const text = block.innerText.replace('COPY\n', '').trim();
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'COPIED';
+      setTimeout(() => btn.textContent = 'COPY', 1500);
+    });
+  }
+</script>
+</body>
+</html>
